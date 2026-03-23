@@ -13,10 +13,12 @@ export default function LoginPage() {
   const [signUpSuccess, setSignUpSuccess] = useState(false);
   const router = useRouter();
 
-  const supabase = createBrowserClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-  );
+  function getSupabase() {
+    return createBrowserClient(
+      process.env.NEXT_PUBLIC_SUPABASE_URL!,
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+    );
+  }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -25,7 +27,7 @@ export default function LoginPage() {
 
     try {
       if (isSignUp) {
-        const { error: signUpError } = await supabase.auth.signUp({
+        const { error: signUpError } = await getSupabase().auth.signUp({
           email,
           password,
         });
@@ -37,7 +39,7 @@ export default function LoginPage() {
         await fetch("/api/auth/seed", { method: "POST" });
         setSignUpSuccess(true);
         // Auto-sign in after signup
-        const { error: signInError } = await supabase.auth.signInWithPassword({
+        const { error: signInError } = await getSupabase().auth.signInWithPassword({
           email,
           password,
         });
@@ -46,7 +48,7 @@ export default function LoginPage() {
           router.refresh();
         }
       } else {
-        const { error: signInError } = await supabase.auth.signInWithPassword({
+        const { error: signInError } = await getSupabase().auth.signInWithPassword({
           email,
           password,
         });
