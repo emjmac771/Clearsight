@@ -63,12 +63,6 @@ ESTATE SETTINGS:
 - Financial year starts: Month ${settings?.financial_year_start_month || 4} (April)
 - Currency: GBP
 
-TODAY: ${new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}
-CURRENT MONTH: ${getCurrentMonth()}
-
-WHAT YOU REMEMBER ABOUT THE USER:
-${memoryBlock}
-
 YOUR NAME: ${persona.name}
 YOUR TONE: ${persona.tone}
 
@@ -117,10 +111,26 @@ PRIVACY:
 - The AI processes requests but does not store or train on any of this data — Anthropic's API does not use API data for model training.
 - If the user asks about privacy or data safety, reassure them clearly and simply.`;
 
+  const liveContext = `TODAY: ${new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}
+CURRENT MONTH: ${getCurrentMonth()}
+
+WHAT YOU REMEMBER ABOUT THE USER:
+${memoryBlock}`;
+
   const result = streamText({
-    model: anthropic("claude-sonnet-4-5-20250929"),
-    system: systemPrompt,
-    messages,
+    model: anthropic("claude-haiku-4-5"),
+    maxOutputTokens: 4096,
+    messages: [
+      {
+        role: "system",
+        content: systemPrompt,
+        providerOptions: {
+          anthropic: { cacheControl: { type: "ephemeral" } },
+        },
+      },
+      { role: "system", content: liveContext },
+      ...messages,
+    ],
     tools: {
       get_properties: tool({
         description:
