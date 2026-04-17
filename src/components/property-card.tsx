@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
-import { ArrowRight, Pencil, Trash2, Check, X } from "lucide-react";
+import { ArrowRight, Pencil, Trash2, Check, X, StickyNote } from "lucide-react";
 import { formatCurrency } from "@/lib/format";
 import type { Property, Transaction, Reimbursement } from "@/types";
 import { buildSurplusInput, calculateSafeSurplus } from "@/lib/calculations";
@@ -26,7 +26,25 @@ export function PropertyCard({
   const [isEditing, setIsEditing] = useState(false);
   const [editValue, setEditValue] = useState(property.nickname || property.name);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [notesOpen, setNotesOpen] = useState(false);
+  const [notesValue, setNotesValue] = useState(property.notes || "");
+  const [notesSaving, setNotesSaving] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    setNotesValue(property.notes || "");
+  }, [property.notes]);
+
+  const handleSaveNotes = async () => {
+    if (notesValue === (property.notes || "")) {
+      setNotesOpen(false);
+      return;
+    }
+    setNotesSaving(true);
+    await updateProperty(property.id, { notes: notesValue });
+    setNotesSaving(false);
+    setNotesOpen(false);
+  };
 
   useEffect(() => {
     if (isEditing && inputRef.current) {
@@ -147,6 +165,17 @@ export function PropertyCard({
         </div>
         <div className="flex items-center gap-1 ml-2">
           <button
+            onClick={() => setNotesOpen((o) => !o)}
+            className={`p-1.5 rounded transition-all ${
+              property.notes
+                ? "text-accent hover:bg-accent-light"
+                : "text-text-muted opacity-0 group-hover/card:opacity-100 hover:text-text-primary hover:bg-surface-elevated"
+            }`}
+            title={property.notes ? "Edit notes" : "Add notes"}
+          >
+            <StickyNote size={14} />
+          </button>
+          <button
             onClick={() => setShowDeleteConfirm(true)}
             className="p-1.5 rounded text-text-muted opacity-0 group-hover/card:opacity-100 hover:text-destructive hover:bg-destructive-light transition-all"
             title="Remove property"
@@ -168,6 +197,47 @@ export function PropertyCard({
         )}
         {property.agent_name && <span>Agent: {property.agent_name}</span>}
       </div>
+
+      {notesOpen && (
+        <div className="mb-3 pt-3 border-t border-border">
+          <textarea
+            value={notesValue}
+            onChange={(e) => setNotesValue(e.target.value)}
+            placeholder="Jot anything — boiler issues, tenant messages, reminders…"
+            rows={3}
+            autoFocus
+            className="w-full bg-surface-elevated border border-border rounded px-3 py-2 text-[14px] text-text-primary placeholder:text-text-muted outline-none focus:border-accent transition-colors resize-none"
+          />
+          <div className="flex gap-2 mt-2">
+            <button
+              onClick={handleSaveNotes}
+              disabled={notesSaving}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded text-[13px] font-medium bg-accent text-white hover:bg-accent/90 disabled:opacity-40 transition-colors"
+            >
+              <Check size={14} />
+              {notesSaving ? "Saving…" : "Save"}
+            </button>
+            <button
+              onClick={() => {
+                setNotesValue(property.notes || "");
+                setNotesOpen(false);
+              }}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded text-[13px] text-text-secondary hover:bg-surface-elevated transition-colors"
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
+      )}
+
+      {!notesOpen && property.notes && (
+        <button
+          onClick={() => setNotesOpen(true)}
+          className="w-full text-left mb-3 px-3 py-2 rounded bg-surface-elevated border border-border text-[13px] text-text-secondary hover:border-accent/50 transition-colors"
+        >
+          <span className="line-clamp-2 whitespace-pre-wrap">{property.notes}</span>
+        </button>
+      )}
 
       <div className="grid grid-cols-3 gap-4 pt-3 border-t border-border">
         <div>

@@ -156,3 +156,13 @@ input, select, textarea {
 .cs-table-row-alt:nth-child(even) {
   background: var(--surface-elevated);
 }
+
+/* ── Print styles for tax report ── */
+@media print {
+  body { background: white !important; color: black !important; }
+  nav, aside, header, footer, .print\\:hidden { display: none !important; }
+  main { padding: 0 !important; max-width: 100% !important; }
+  .cs-card { border: 1px solid #ccc !important; box-shadow: none !important; }
+  a { color: black !important; text-decoration: none !important; }
+  @page { margin: 1.5cm; }
+}

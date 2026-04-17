@@ -6,6 +6,7 @@ import { MonthPicker } from "@/components/month-picker";
 import { EstateSummaryCards } from "@/components/estate-summary-cards";
 import { PropertyCard } from "@/components/property-card";
 import { AlertBanner } from "@/components/alert-banner";
+import { RentStatusWidget } from "@/components/rent-status-widget";
 import { buildSurplusInput, calculateSafeSurplus } from "@/lib/calculations";
 import { formatCurrency } from "@/lib/format";
 import { Plus, X, Check } from "lucide-react";
@@ -58,21 +59,7 @@ export default function EstateOverview() {
   const surplusInput = buildSurplusInput(transactions, reimbursements, taxReserve);
   const surplus = calculateSafeSurplus(surplusInput);
 
-  // Alerts
   const alerts: Alert[] = [];
-  for (const prop of properties) {
-    const hasRent = transactions.some(
-      (t) => t.property_id === prop.id && t.type === "income" && t.category === "rent"
-    );
-    if (!hasRent && prop.monthly_rent_pence > 0) {
-      alerts.push({
-        id: `no-rent-${prop.id}`,
-        type: "warning",
-        property_id: prop.id,
-        message: `Rent not yet recorded for ${prop.nickname || prop.name} this month.`,
-      });
-    }
-  }
   if (unpaidReimbursements > 0) {
     alerts.push({
       id: "unreimbursed",
@@ -114,7 +101,14 @@ export default function EstateOverview() {
         <MonthPicker value={selectedMonth} onChange={setSelectedMonth} />
       </div>
 
-      {/* Alerts — show first so nothing is missed */}
+      {/* Rent status at a glance */}
+      <RentStatusWidget
+        properties={properties}
+        transactions={transactions}
+        selectedMonth={selectedMonth}
+      />
+
+      {/* Alerts (reimbursements etc.) */}
       {alerts.length > 0 && (
         <div className="mb-6">
           <AlertBanner alerts={alerts} />

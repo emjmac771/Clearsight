@@ -6,7 +6,8 @@ import { PageHeader } from "@/components/layout/page-header";
 import { generateCSV, generateReimbursementsCSV, downloadCSV } from "@/lib/export";
 import { getCurrentMonth, formatMonth } from "@/lib/format";
 import { createBrowserClient } from "@supabase/ssr";
-import { Download } from "lucide-react";
+import { Download, FileText, ArrowRight } from "lucide-react";
+import Link from "next/link";
 import type { Transaction } from "@/types";
 
 function getSupabase() {
@@ -119,6 +120,25 @@ export default function ExportPage() {
         title="Export & Reports"
         subtitle="Generate accountant-ready data and documents"
       />
+
+      {/* Tax year summary — the headline feature */}
+      <Link
+        href="/export/tax-year"
+        className="cs-card p-6 mb-6 flex items-center gap-4 hover:border-accent/40 transition-colors block"
+      >
+        <div className="w-11 h-11 rounded bg-accent-light flex items-center justify-center text-accent shrink-0">
+          <FileText size={20} />
+        </div>
+        <div className="flex-1 min-w-0">
+          <p className="font-medium text-[15px] text-text-primary">
+            Tax Year Summary
+          </p>
+          <p className="text-[13px] text-text-secondary">
+            One-page printable report — income, expenses by category, net profit per property.
+          </p>
+        </div>
+        <ArrowRight size={18} className="text-text-muted shrink-0" />
+      </Link>
 
       {/* Custom export */}
       <div className="cs-card p-6 mb-8">
