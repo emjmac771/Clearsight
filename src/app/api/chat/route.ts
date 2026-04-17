@@ -1,5 +1,5 @@
 import { createAnthropic } from "@ai-sdk/anthropic";
-import { streamText, tool, convertToModelMessages } from "ai";
+import { streamText, tool } from "ai";
 import { z } from "zod/v3";
 import {
   getProperties,
@@ -125,22 +125,22 @@ ${memoryBlock}`;
     model: anthropic("claude-haiku-4-5"),
     maxOutputTokens: 4096,
     system: fullSystemPrompt,
-    messages: (() => {
-      try {
-        return convertToModelMessages(messages);
-      } catch (err) {
-        console.error("[chat] convertToModelMessages failed, falling back:", err);
-        return messages.map((m: { role: string; parts?: Array<{ type: string; text?: string }>; content?: string }) => ({
-          role: m.role,
-          content: m.parts
-            ? m.parts
-                .filter((p) => p.type === "text")
-                .map((p) => p.text || "")
-                .join("")
-            : (m.content || ""),
-        }));
-      }
-    })(),
+    messages: messages
+      .map((m: { role: string; parts?: Array<{ type: string; text?: string }>; content?: string | unknown }) => {
+        const text = m.parts
+          ? m.parts
+              .filter((p) => p.type === "text")
+              .map((p) => p.text || "")
+              .join("")
+          : typeof m.content === "string"
+          ? m.content
+          : "";
+        return {
+          role: m.role === "user" || m.role === "assistant" ? m.role : "user",
+          content: text,
+        };
+      })
+      .filter((m: { content: string }) => m.content && m.content.trim().length > 0),
     tools: {
       get_properties: tool({
         description:
