@@ -1,5 +1,5 @@
 import { createAnthropic } from "@ai-sdk/anthropic";
-import { streamText, tool } from "ai";
+import { streamText, tool, stepCountIs } from "ai";
 import { z } from "zod/v3";
 import {
   getProperties,
@@ -124,6 +124,7 @@ ${memoryBlock}`;
   const result = streamText({
     model: anthropic("claude-haiku-4-5"),
     maxOutputTokens: 4096,
+    stopWhen: stepCountIs(8),
     system: fullSystemPrompt,
     messages: messages
       .map((m: { role: string; parts?: Array<{ type: string; text?: string }>; content?: string | unknown }) => {
