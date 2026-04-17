@@ -131,7 +131,7 @@ ${memoryBlock}`;
       get_properties: tool({
         description:
           "Get details of all properties or a specific property. Use when the user asks about a property's address, tenant, agent, rent, or mortgage.",
-        parameters: z.object({
+        inputSchema: z.object({
           property_id: z
             .string()
             .optional()
@@ -158,7 +158,7 @@ ${memoryBlock}`;
       get_transactions: tool({
         description:
           "Get transactions filtered by month, property, type (income/expense), or category. Use for questions like 'how much rent came in' or 'what were expenses for Flat A'.",
-        parameters: z.object({
+        inputSchema: z.object({
           month: z
             .string()
             .optional()
@@ -224,7 +224,7 @@ ${memoryBlock}`;
       get_reimbursements: tool({
         description:
           "Get reimbursements (personal payments the estate owes back). Filter by status: 'unpaid', 'partially_repaid', 'repaid', or omit for all.",
-        parameters: z.object({
+        inputSchema: z.object({
           status: z
             .enum(["unpaid", "partially_repaid", "repaid"])
             .optional()
@@ -261,7 +261,7 @@ ${memoryBlock}`;
       calculate_safe_surplus: tool({
         description:
           "Calculate the safe surplus (spendable amount after all expenses, tax reserve, and unreimbursed payments). Can be for a specific property or the whole estate.",
-        parameters: z.object({
+        inputSchema: z.object({
           property_id: z
             .string()
             .optional()
@@ -307,7 +307,7 @@ ${memoryBlock}`;
       add_transaction: tool({
         description:
           "Add a new transaction to the ledger. If paid_from is 'personal', a reimbursement record is also created automatically. IMPORTANT: Only call this after the user has confirmed.",
-        parameters: z.object({
+        inputSchema: z.object({
           property_id: z.string().describe("Property ID"),
           date: z.string().describe("Date in YYYY-MM-DD format"),
           type: z.enum(["income", "expense"]),
@@ -395,7 +395,7 @@ ${memoryBlock}`;
       add_reimbursement: tool({
         description:
           "Add a standalone reimbursement record (when the transaction already exists or was paid externally). Only call after the user confirms.",
-        parameters: z.object({
+        inputSchema: z.object({
           property_id: z.string().optional(),
           date_paid: z.string().describe("Date paid in YYYY-MM-DD format"),
           paid_by_person: z.string().default("Personal"),
@@ -439,7 +439,7 @@ ${memoryBlock}`;
       mark_reimbursement_repaid: tool({
         description:
           "Mark an outstanding reimbursement as repaid. Only call after the user confirms.",
-        parameters: z.object({
+        inputSchema: z.object({
           reimbursement_id: z
             .string()
             .describe("The reimbursement ID to mark as repaid"),
@@ -473,7 +473,7 @@ ${memoryBlock}`;
       import_csv_transactions: tool({
         description:
           "Batch import multiple transactions parsed from a bank statement CSV. Only call after the user has reviewed the categorisations and confirmed.",
-        parameters: z.object({
+        inputSchema: z.object({
           transactions: z
             .array(
               z.object({
@@ -528,7 +528,7 @@ ${memoryBlock}`;
       file_receipt: tool({
         description:
           "File a receipt or invoice — creates a document record and a linked transaction. If paid from personal funds, also creates a reimbursement. Only call after the user confirms.",
-        parameters: z.object({
+        inputSchema: z.object({
           property_id: z.string().describe("Property ID"),
           date: z.string().describe("Date in YYYY-MM-DD format"),
           category: z.string().describe("Expense category"),
@@ -622,7 +622,7 @@ ${memoryBlock}`;
       remember_preference: tool({
         description:
           "Remember something about the user's preferences or habits for future conversations. Use when you notice a pattern. Examples: 'always pays maintenance from personal card', 'prefers Flat A called The Garden Flat', 'service charge is quarterly not monthly'.",
-        parameters: z.object({
+        inputSchema: z.object({
           key: z
             .string()
             .describe(
@@ -648,7 +648,7 @@ ${memoryBlock}`;
       set_assistant_persona: tool({
         description:
           "Change the assistant's name or tone/personality. Use when the user asks to rename the assistant, change its personality, or adjust how it speaks. Examples: 'call yourself Clara', 'be more friendly', 'be less formal'.",
-        parameters: z.object({
+        inputSchema: z.object({
           name: z
             .string()
             .optional()
