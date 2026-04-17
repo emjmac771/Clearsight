@@ -53,33 +53,33 @@ Context: This is for managing 3 rental flats in London. Common suppliers include
   try {
     const contentParts: Array<
       | { type: "text"; text: string }
-      | { type: "image"; image: string; mimeType: string }
-      | { type: "file"; data: string; mimeType: string }
+      | { type: "image"; image: string; mediaType: string }
+      | { type: "file"; data: string; mediaType: string }
     > = [{ type: "text", text: extractionPrompt }];
 
     if (isImage) {
       contentParts.push({
         type: "image",
         image: base64Data,
-        mimeType,
+        mediaType: mimeType,
       });
     } else if (isPdf) {
       contentParts.push({
         type: "file",
         data: base64Data,
-        mimeType: "application/pdf",
+        mediaType: "application/pdf",
       });
     }
 
     const { text } = await generateText({
-      model: anthropic("claude-sonnet-4-5-20250929"),
+      model: anthropic("claude-haiku-4-5"),
       messages: [
         {
           role: "user",
           content: contentParts,
         },
       ],
-      maxTokens: 500,
+      maxOutputTokens: 500,
     });
 
     // Parse the JSON response — handle potential markdown wrapping
