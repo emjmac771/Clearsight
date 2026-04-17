@@ -111,7 +111,9 @@ PRIVACY:
 - The AI processes requests but does not store or train on any of this data — Anthropic's API does not use API data for model training.
 - If the user asks about privacy or data safety, reassure them clearly and simply.`;
 
-  const liveContext = `TODAY: ${new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}
+  const fullSystemPrompt = `${systemPrompt}
+
+TODAY: ${new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}
 CURRENT MONTH: ${getCurrentMonth()}
 
 WHAT YOU REMEMBER ABOUT THE USER:
@@ -120,17 +122,11 @@ ${memoryBlock}`;
   const result = streamText({
     model: anthropic("claude-haiku-4-5"),
     maxOutputTokens: 4096,
-    messages: [
-      {
-        role: "system",
-        content: systemPrompt,
-        providerOptions: {
-          anthropic: { cacheControl: { type: "ephemeral" } },
-        },
-      },
-      { role: "system", content: liveContext },
-      ...messages,
-    ],
+    system: fullSystemPrompt,
+    providerOptions: {
+      anthropic: { cacheControl: { type: "ephemeral" } },
+    },
+    messages,
     tools: {
       get_properties: tool({
         description:
