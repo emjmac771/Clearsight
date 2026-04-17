@@ -35,7 +35,9 @@ export async function POST(request: Request) {
   }
 
   const anthropic = createAnthropic({ apiKey });
-  const { messages } = await request.json();
+  const body = await request.json();
+  const { messages } = body;
+  console.log("[chat] incoming messages:", JSON.stringify(messages).slice(0, 500));
 
   const [properties, settings, memories] = await Promise.all([
     getProperties(),
@@ -123,7 +125,22 @@ ${memoryBlock}`;
     model: anthropic("claude-haiku-4-5"),
     maxOutputTokens: 4096,
     system: fullSystemPrompt,
-    messages: convertToModelMessages(messages),
+    messages: (() => {
+      try {
+        return convertToModelMessages(messages);
+      } catch (err) {
+        console.error("[chat] convertToModelMessages failed, falling back:", err);
+        return messages.map((m: { role: string; parts?: Array<{ type: string; text?: string }>; content?: string }) => ({
+          role: m.role,
+          content: m.parts
+            ? m.parts
+                .filter((p) => p.type === "text")
+                .map((p) => p.text || "")
+                .join("")
+            : (m.content || ""),
+        }));
+      }
+    })(),
     tools: {
       get_properties: tool({
         description:
