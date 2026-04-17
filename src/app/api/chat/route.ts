@@ -1,5 +1,5 @@
 import { createAnthropic } from "@ai-sdk/anthropic";
-import { streamText, tool } from "ai";
+import { streamText, tool, convertToModelMessages } from "ai";
 import { z } from "zod/v3";
 import {
   getProperties,
@@ -126,7 +126,7 @@ ${memoryBlock}`;
     providerOptions: {
       anthropic: { cacheControl: { type: "ephemeral" } },
     },
-    messages,
+    messages: convertToModelMessages(messages),
     tools: {
       get_properties: tool({
         description:
