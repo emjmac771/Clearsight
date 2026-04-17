@@ -123,9 +123,6 @@ ${memoryBlock}`;
     model: anthropic("claude-haiku-4-5"),
     maxOutputTokens: 4096,
     system: fullSystemPrompt,
-    providerOptions: {
-      anthropic: { cacheControl: { type: "ephemeral" } },
-    },
     messages: convertToModelMessages(messages),
     tools: {
       get_properties: tool({
