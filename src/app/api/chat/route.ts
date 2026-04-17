@@ -677,5 +677,11 @@ ${memoryBlock}`;
     },
   });
 
-  return result.toUIMessageStreamResponse();
+  return result.toUIMessageStreamResponse({
+    onError: (err) => {
+      console.error("[chat route error]", err);
+      const message = err instanceof Error ? err.message : String(err);
+      return `Server error: ${message}`;
+    },
+  });
 }

@@ -84,10 +84,11 @@ export function ChatDrawer({
       }
     },
     onError: (err) => {
+      console.error("[chat onError]", err);
       setApiError(
         err.message?.includes("API_KEY") || err.message?.includes("not configured")
           ? "Add ANTHROPIC_API_KEY to .env.local to enable the assistant."
-          : "Something went wrong. Please try again."
+          : `Error: ${err.message || err.name || "Unknown"}`
       );
     },
   });
